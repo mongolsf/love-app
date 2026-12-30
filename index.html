@@ -68,7 +68,7 @@
       opacity: 0;
       white-space: nowrap;
       text-shadow: 0 0 5px rgba(255, 54, 105, .65);
-      animation: reveal .45s ease-out forwards;
+      animation: reveal .9s ease-out forwards;
     }
 
     .word.outline {
@@ -237,6 +237,7 @@
       "I love you",
       "Te quiero",
       "Люблю тебя"
+      "Я тебе кохаю"
     ];
 
     const scene = document.getElementById("scene");
@@ -371,7 +372,7 @@
 
         // Сначала проявляются слова по краю сердца.
         outlineWords.forEach(({ word }, index) => {
-          word.style.animationDelay = `${0.12 + index * 0.035}s`;
+          word.style.animationDelay = `${0.12 + index * 0.07}s`;
         });
 
         // После контура появляется заполнение внутри.
@@ -379,7 +380,7 @@
 
         insideWords.forEach(({ word, rowIndex, column }, index) => {
           word.style.animationDelay =
-            `${fillStart + rowIndex * 0.045 + column * 0.012 + (index % 4) * 0.02}s`;
+            `${fillStart + rowIndex * 0.09 + column * 0.024 + (index % 4) * 0.04}s`;
         });
       });
     }
