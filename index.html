@@ -44,7 +44,7 @@
       flex-direction: column;
       align-items: center;
       flex: none;
-      max-width: 94vw;
+      max-width: 96vw;
       overflow: visible;
     }
 
@@ -52,8 +52,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 3px;
-      height: 11px;
+      gap: 2px;
+      height: 9px;
       white-space: nowrap;
       flex: none;
       transform-origin: center center;
@@ -64,7 +64,7 @@
       flex: none;
       color: #ff718f;
       font-size: 7px;
-      line-height: 11px;
+      line-height: 9px;
       opacity: 0;
       white-space: nowrap;
       text-shadow: 0 0 5px rgba(255, 54, 105, .65);
@@ -178,7 +178,7 @@
       }
 
       .row {
-        gap: 2px;
+        gap: 1px;
       }
     }
 
@@ -271,19 +271,19 @@
 
       const SVG_WIDTH = 400;
       const SVG_HEIGHT = 360;
-      const rowHeight = 11;
-      const verticalPadding = 8;
-      const wordGap = 3;
+      const rowHeight = 9;
+      const verticalPadding = 4;
+      const wordGap = 2;
       const estimatedWordWidth = 39;
 
       const heartPath = new Path2D(
         "M200 350 " +
-        "C174 326 38 231 38 124 " +
-        "C38 57 82 24 132 24 " +
-        "C163 24 187 42 200 68 " +
-        "C213 42 237 24 268 24 " +
-        "C318 24 362 57 362 124 " +
-        "C362 231 226 326 200 350 Z"
+        "C179 331 25 246 25 130 " +
+        "C25 62 70 24 127 24 " +
+        "C160 24 187 43 200 70 " +
+        "C213 43 240 24 273 24 " +
+        "C330 24 375 62 375 130 " +
+        "C375 246 221 331 200 350 Z"
       );
 
       const canvas = document.createElement("canvas");
@@ -313,7 +313,7 @@
         }
       }
 
-      const availableWidth = Math.min(window.innerWidth * 0.94, 470);
+      const availableWidth = Math.min(window.innerWidth * 0.96, 470);
       const scale = availableWidth / SVG_WIDTH;
 
       heart.style.width = `${SVG_WIDTH * scale}px`;
@@ -381,14 +381,14 @@
         });
 
         outlineWords.forEach((word, index) => {
-          word.style.animationDelay = `${0.12 + index * 0.07}s`;
+          word.style.animationDelay = `${0.12 + index * 0.035}s`;
         });
 
         const fillStart = 0.12 + outlineWords.length * 0.035 + 0.8;
 
         insideWords.forEach(({ word, rowIndex, column }, index) => {
           word.style.animationDelay =
-            `${fillStart + rowIndex * 0.09 + column * 0.024 + (index % 4) * 0.04}s`;
+            `${fillStart + rowIndex * 0.07 + column * 0.018 + (index % 4) * 0.03}s`;
         });
       });
     }
