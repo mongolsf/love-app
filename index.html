@@ -49,15 +49,16 @@
     .row {
       display: flex;
       justify-content: center;
-      gap: 3px;
-      height: clamp(11px, 3.5vw, 17px);
+      align-items: center;
+      gap: clamp(1px, 0.55vw, 3px);
+      height: clamp(10px, 3.2vw, 16px);
       white-space: nowrap;
     }
 
     .word {
       display: inline-block;
       color: #ff738f;
-      font-size: clamp(6px, 1.65vw, 9px);
+      font-size: clamp(5px, 1.45vw, 8px);
       line-height: 1;
       opacity: 0;
       transform: scale(.3);
@@ -198,9 +199,10 @@
   </section>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
 
     const PASSWORD = "19.07.2023";
 
@@ -219,86 +221,83 @@
     const error = document.getElementById("error");
 
     function phraseFor(row, column) {
-      // Выбор фразы зависит от позиции слова, поэтому рисунок
-      // и порядок слов одинаковы при каждом открытии страницы.
+      // Фразы зависят от позиции, поэтому раскладка всегда одинаковая.
       const index = (row * 7 + column * 3) % phrases.length;
       return phrases[index];
     }
 
-    function heartWidthAt(y) {
+    function getHeartHalfWidth(y) {
       /*
-        Постоянная математическая форма сердца.
-        Возвращает ширину сечения от 0 до 1.
+        Сечение классического сердца:
+        (x² + y² - 1)³ - x²y³ = 0.
+        Результат от 0 до 1 задаёт половину ширины строки.
       */
-      const x = 16 * Math.pow(Math.sin(y * Math.PI), 3);
-      const yy =
-        13 * Math.cos(y * Math.PI) -
-        5 * Math.cos(2 * y * Math.PI) -
-        2 * Math.cos(3 * y * Math.PI) -
-        Math.cos(4 * y * Math.PI);
+      const y2 = y * y;
+      const y3 = y2 * y;
+      const inside = Math.max(0, 1 - y2);
+      const discriminant = Math.sqrt(
+        y3 * y3 + 4 * inside * inside * inside
+      );
 
-      // Преобразуем координаты классической кривой сердца
-      // в ширину сечения, симметричную относительно центра.
-      const normalizedY = (yy + 17) / 30;
-      const distance = Math.abs(y - normalizedY);
-
-      return Math.max(0, Math.min(1, Math.abs(x) / 16 + (1 - distance) * 0.12));
+      const xSquared = (y3 + discriminant) / 2;
+      return Math.sqrt(Math.max(0, xSquared));
     }
 
     function buildHeart() {
       heart.replaceChildren();
 
-      const rows = 31;
-      const columns = 18;
+      const rows = 43;
+      const maxWordsPerHalf = 10;
       const outlineWords = [];
+      const insideWords = [];
 
       for (let r = 0; r < rows; r++) {
-        const y = r / (rows - 1);
+        // От верхних долей сердца до нижнего кончика.
+        const y = 1 - (2 * r) / (rows - 1);
+        const halfWidth = getHeartHalfWidth(y);
 
-        // Верх сердца шире двумя округлыми долями,
-        // низ плавно сужается к острому кончику.
-        const topShape = y < 0.36
-          ? 0.28 + 0.72 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 0.20) / 0.20, 2)))
-          : Math.pow(Math.max(0, (1 - y) / 0.64), 0.82);
+        // Небольшое сужение у боковых краёв сглаживает пиксельность.
+        const wordCount = Math.max(
+          1,
+          Math.round(halfWidth * maxWordsPerHalf * 2)
+        );
 
-        const width = Math.max(0, Math.min(1, topShape));
-        const wordCount = Math.max(1, Math.round(width * columns));
-        const row = document.createElement("div");
-        row.className = "row";
+        const rowElement = document.createElement("div");
+        rowElement.className = "row";
 
         for (let c = 0; c < wordCount; c++) {
           const word = document.createElement("span");
           word.className = "word";
           word.textContent = phraseFor(r, c);
 
-          const isEdge = c === 0 || c === wordCount - 1;
+          const isEdge = wordCount > 2 &&
+            (c === 0 || c === wordCount - 1);
+
           if (isEdge) {
             word.classList.add("outline");
             outlineWords.push({ word, row: r, column: c });
           } else {
-            word.dataset.row = String(r);
-            word.dataset.column = String(c);
+            insideWords.push({ word, row: r, column: c });
           }
 
-          row.appendChild(word);
+          rowElement.appendChild(word);
         }
 
-        heart.appendChild(row);
+        heart.appendChild(rowElement);
       }
 
-      // Сначала проявляется только внешний контур.
+      // Этап 1: контур проявляется сверху вниз.
       outlineWords.forEach(({ word, row, column }, index) => {
         word.style.animationDelay =
-          `${0.15 + index * 0.055 + row * 0.015 + column * 0.02}s`;
+          `${0.12 + index * 0.035 + row * 0.012 + column * 0.008}s`;
       });
 
-      // Затем проявляются слова внутри сердца.
-      const fillStart = 0.15 + outlineWords.length * 0.055 + 0.5;
-      heart.querySelectorAll(".word:not(.outline)").forEach((word) => {
-        const row = Number(word.dataset.row);
-        const column = Number(word.dataset.column);
+      // Этап 2: внутренняя часть начинается только после контура.
+      const outlineDuration = 0.12 + outlineWords.length * 0.035 + 0.8;
+
+      insideWords.forEach(({ word, row, column }, index) => {
         word.style.animationDelay =
-          `${fillStart + row * 0.045 + column * 0.035}s`;
+          `${outlineDuration + row * 0.045 + column * 0.012 + (index % 4) * 0.025}s`;
       });
     }
 
