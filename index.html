@@ -44,7 +44,7 @@
       flex-direction: column;
       align-items: center;
       flex: none;
-      max-width: 96vw;
+      max-width: 94vw;
       overflow: visible;
     }
 
@@ -222,23 +222,48 @@
     const PASSWORD = "19/07/2023";
 
     const phrases = [
-      "Я люблю тебя",
-      "I love you",
-      "Je t’aime",
-      "Te amo",
-      "Ti amo",
       "Ich liebe dich",
-      "愛してる",
-      "사랑해",
-      "我爱你",
-      "أحبك",
-      "Seni seviyorum",
-      "Eu te amo",
+      "Ti amo",
       "Я люблю тебя",
+      "Te amo",
+      "愛してる",
+      "Aku cinta kamu",
+      "Anh yêu em",
+      "Ik hou van jou",
+      "사랑해",
+      "Seni seviyorum",
       "I love you",
+      "Я тебе кохаю",
+      "Eu te amo",
       "Te quiero",
       "Люблю тебя",
-      "Я тебе кохаю"
+      "Jag älskar dig",
+      "我爱你",
+      "Je t’aime",
+      "Aš tave myliu",
+      "Kocham cię",
+      "Ya tebya lyublyu",
+      "أحبك",
+      "Σ’ αγαπώ",
+      "Miluji tě",
+      "Jeg elsker dig",
+      "愛してる",
+      "Я люблю тебя",
+      "I love you",
+      "Te amo",
+      "Ich liebe dich",
+      "Ti amo",
+      "Seni seviyorum",
+      "Я тебе кохаю",
+      "Eu te amo",
+      "Je t’aime",
+      "사랑해",
+      "Люблю тебя",
+      "Aku cinta kamu",
+      "Anh yêu em",
+      "Ik hou van jou",
+      "Te quiero",
+      "Kocham cię"
     ];
 
     const scene = document.getElementById("scene");
@@ -272,18 +297,18 @@
       const SVG_WIDTH = 400;
       const SVG_HEIGHT = 360;
       const rowHeight = 9;
-      const verticalPadding = 4;
+      const verticalPadding = 8;
       const wordGap = 2;
       const estimatedWordWidth = 39;
 
       const heartPath = new Path2D(
         "M200 350 " +
-        "C179 331 25 246 25 130 " +
-        "C25 62 70 24 127 24 " +
-        "C160 24 187 43 200 70 " +
-        "C213 43 240 24 273 24 " +
-        "C330 24 375 62 375 130 " +
-        "C375 246 221 331 200 350 Z"
+        "C174 326 38 231 38 124 " +
+        "C38 57 82 24 132 24 " +
+        "C163 24 187 42 200 68 " +
+        "C213 42 237 24 268 24 " +
+        "C318 24 362 57 362 124 " +
+        "C362 231 226 326 200 350 Z"
       );
 
       const canvas = document.createElement("canvas");
@@ -313,7 +338,7 @@
         }
       }
 
-      const availableWidth = Math.min(window.innerWidth * 0.96, 470);
+      const availableWidth = Math.min(window.innerWidth * 0.94, 470);
       const scale = availableWidth / SVG_WIDTH;
 
       heart.style.width = `${SVG_WIDTH * scale}px`;
