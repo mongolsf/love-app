@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050307">
+  <meta name="theme-color" content="#000000">
   <title>Для тебя 💗</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
@@ -15,36 +15,38 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
-      background: #050307;
-      color: #ff8da8;
-      font-family: Georgia, "Times New Roman", serif;
+      background: #000;
+      color: #e34b60;
+      font-family: Arial, sans-serif;
     }
 
     .scene {
+      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 10px;
+      padding: 12px 5px;
     }
 
     h1 {
-      margin: 0 0 18px;
-      color: #ffd7e2;
-      font: 700 clamp(22px, 6vw, 34px) system-ui, sans-serif;
-      text-shadow: 0 0 18px #ff386f;
+      margin: 0 0 12px;
+      color: #e34b60;
+      font: 700 clamp(20px, 5vw, 30px) Arial, sans-serif;
       opacity: 0;
+      text-shadow: 0 0 8px rgba(220, 40, 70, .3);
     }
 
     #heart {
       display: none;
+      flex: none;
       flex-direction: column;
       align-items: center;
-      flex: none;
-      max-width: 94vw;
+      max-width: 98vw;
       overflow: visible;
     }
 
@@ -54,35 +56,34 @@
       align-items: center;
       gap: 2px;
       height: 9px;
-      white-space: nowrap;
       flex: none;
+      white-space: nowrap;
       transform-origin: center center;
     }
 
     .word {
       display: inline-block;
       flex: none;
-      color: #ff718f;
-      font-size: 7px;
-      line-height: 9px;
-      opacity: 0;
+      color: #d94b5c;
+      font: 700 6px/9px Arial, sans-serif;
+      letter-spacing: .05px;
       white-space: nowrap;
-      text-shadow: 0 0 5px rgba(255, 54, 105, .65);
-      animation: reveal .9s ease-out forwards;
+      opacity: 0;
+      text-shadow: 0 0 3px rgba(180, 20, 40, .25);
+      animation: reveal .65s ease-out forwards;
     }
 
     .word.outline {
-      color: #ff9bae;
-      font-weight: bold;
-      text-shadow: 0 0 6px #ff2463, 0 0 10px #ff2463;
+      color: #ed5968;
+      text-shadow: 0 0 4px rgba(220, 35, 55, .45);
     }
 
     #title {
-      animation: titleIn .8s .2s forwards;
+      animation: fadeIn .8s .2s forwards;
     }
 
     .scene.unlocked #title {
-      animation: titleIn .8s forwards;
+      animation: fadeIn .8s forwards;
     }
 
     .password-screen {
@@ -93,48 +94,47 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: #050307;
+      background: #000;
     }
 
     .password-box {
       width: min(100%, 330px);
       padding: 28px 22px;
       text-align: center;
-      border: 1px solid rgba(255, 115, 143, .45);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, .035);
-      box-shadow: 0 0 30px rgba(255, 36, 99, .14);
+      border: 1px solid rgba(220, 75, 95, .4);
+      border-radius: 16px;
+      background: #080607;
+      box-shadow: 0 0 24px rgba(180, 25, 45, .12);
     }
 
     .password-box h2 {
       margin: 0 0 10px;
-      color: #ffd7e2;
-      font: 700 23px system-ui, sans-serif;
-      text-shadow: 0 0 14px #ff386f;
+      color: #ed7180;
+      font: 700 23px Arial, sans-serif;
     }
 
     .password-box p {
       margin: 0 0 20px;
-      color: #ffc2d1;
-      font: 15px system-ui, sans-serif;
+      color: #c9878e;
+      font: 15px Arial, sans-serif;
     }
 
     #password {
       width: 100%;
       padding: 13px 12px;
-      border: 1px solid rgba(255, 141, 168, .55);
-      border-radius: 10px;
+      border: 1px solid rgba(220, 75, 95, .5);
+      border-radius: 9px;
       outline: none;
-      background: #100a10;
-      color: #fff0f4;
-      font: 18px system-ui, sans-serif;
+      background: #100a0c;
+      color: #ffe7e9;
+      font: 18px Arial, sans-serif;
       text-align: center;
       letter-spacing: 2px;
     }
 
     #password:focus {
-      border-color: #ff738f;
-      box-shadow: 0 0 12px rgba(255, 56, 111, .35);
+      border-color: #e65b6b;
+      box-shadow: 0 0 10px rgba(220, 55, 75, .25);
     }
 
     #open-button {
@@ -142,18 +142,18 @@
       margin-top: 12px;
       padding: 12px;
       border: 0;
-      border-radius: 10px;
-      background: #ff5b83;
-      color: white;
-      font: 700 16px system-ui, sans-serif;
+      border-radius: 9px;
+      background: #bc3b50;
+      color: #fff;
+      font: 700 16px Arial, sans-serif;
       cursor: pointer;
     }
 
     #error {
       min-height: 20px;
       margin-top: 12px;
-      color: #ff9bae;
-      font: 14px system-ui, sans-serif;
+      color: #ed7180;
+      font: 14px Arial, sans-serif;
     }
 
     .hidden {
@@ -166,19 +166,20 @@
       }
     }
 
-    @keyframes titleIn {
+    @keyframes fadeIn {
       to {
         opacity: 1;
       }
     }
 
     @media (max-width: 360px) {
-      .word {
-        font-size: 6px;
-      }
-
       .row {
         gap: 1px;
+      }
+
+      .word {
+        font-size: 5px;
+        line-height: 8px;
       }
     }
 
@@ -192,7 +193,7 @@
 <body>
   <main class="scene" id="scene">
     <h1 id="title">Люблю тебя</h1>
-    <div id="heart" aria-label="Сердце из слов"></div>
+    <div id="heart" aria-label="Сердце из фраз о любви"></div>
   </main>
 
   <section class="password-screen" id="password-screen">
@@ -301,6 +302,8 @@
       const wordGap = 2;
       const estimatedWordWidth = 39;
 
+      // Широкие верхние доли и вытянутый нижний кончик,
+      // как у сердца на присланном референсе.
       const heartPath = new Path2D(
         "M200 350 " +
         "C174 326 38 231 38 124 " +
@@ -338,7 +341,7 @@
         }
       }
 
-      const availableWidth = Math.min(window.innerWidth * 0.94, 470);
+      const availableWidth = Math.min(window.innerWidth * 0.98, 500);
       const scale = availableWidth / SVG_WIDTH;
 
       heart.style.width = `${SVG_WIDTH * scale}px`;
@@ -350,6 +353,9 @@
         rowElement.className = "row";
 
         const targetWidth = (shapeRow.right - shapeRow.left) * scale;
+
+        // Больше повторяющихся фраз по ширине строки:
+        // это даёт плотную заливку, похожую на референс.
         const wordCount = Math.max(
           1,
           Math.floor(
@@ -363,9 +369,10 @@
           const word = document.createElement("span");
           word.className = "word";
 
-          const phraseIndex = (rowIndex * 7 + column * 3) % phrases.length;
-          word.textContent = phrases[phraseIndex];
+          const phraseIndex =
+            (rowIndex * 7 + column * 3) % phrases.length;
 
+          word.textContent = phrases[phraseIndex];
           rowElement.appendChild(word);
           words.push(word);
         }
@@ -381,39 +388,18 @@
           const actualWidth = shapeRow.element.scrollWidth;
 
           if (actualWidth > 0) {
-            const horizontalScale = targetWidth / actualWidth;
             shapeRow.element.style.transform =
-              `scaleX(${horizontalScale})`;
+              `scaleX(${targetWidth / actualWidth})`;
           }
         });
 
-        const outlineWords = [];
-        const insideWords = [];
-
+        // Не выделяем контур отдельно: текст распределён
+        // равномерно по всей заполненной форме сердца.
         rows.forEach((shapeRow, rowIndex) => {
           shapeRow.words.forEach((word, column) => {
-            const isEdge =
-              shapeRow.words.length > 2 &&
-              (column === 0 || column === shapeRow.words.length - 1);
-
-            if (isEdge) {
-              word.classList.add("outline");
-              outlineWords.push(word);
-            } else {
-              insideWords.push({ word, rowIndex, column });
-            }
+            word.style.animationDelay =
+              `${0.08 + rowIndex * 0.025 + column * 0.012}s`;
           });
-        });
-
-        outlineWords.forEach((word, index) => {
-          word.style.animationDelay = `${0.12 + index * 0.035}s`;
-        });
-
-        const fillStart = 0.12 + outlineWords.length * 0.035 + 0.8;
-
-        insideWords.forEach(({ word, rowIndex, column }, index) => {
-          word.style.animationDelay =
-            `${fillStart + rowIndex * 0.07 + column * 0.018 + (index % 4) * 0.03}s`;
         });
       });
     }
