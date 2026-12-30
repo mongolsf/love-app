@@ -70,7 +70,7 @@
       white-space: nowrap;
       opacity: 0;
       text-shadow: 0 0 3px rgba(180, 20, 40, .25);
-      animation: reveal .65s ease-out forwards;
+      animation: reveal 1.3s ease-out forwards;
     }
 
     .word.outline {
@@ -398,7 +398,7 @@
         rows.forEach((shapeRow, rowIndex) => {
           shapeRow.words.forEach((word, column) => {
             word.style.animationDelay =
-              `${0.08 + rowIndex * 0.025 + column * 0.012}s`;
+              `${0.16 + rowIndex * 0.05 + column * 0.024}s`;
           });
         });
       });
