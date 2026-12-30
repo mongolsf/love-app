@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Для тебя 💖</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-family: system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% 40%, #7c2466 0, transparent 38%),
+        linear-gradient(145deg, #180d2b, #39143e 55%, #170c2b);
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .heart {
+      font-size: clamp(110px, 32vw, 180px);
+      line-height: 1;
+      filter: drop-shadow(0 0 24px #ff4d91);
+      animation: appear 1.2s cubic-bezier(.16, 1.4, .4, 1) both,
+                 beat 1.3s 1.2s ease-in-out infinite;
+    }
+
+    .title {
+      margin-top: 24px;
+      font-size: clamp(28px, 8vw, 42px);
+      font-weight: 800;
+      opacity: 0;
+      animation: fadeUp .8s 0.7s ease forwards;
+    }
+
+    .language {
+      min-height: 34px;
+      margin-top: 12px;
+      color: #ffd6e7;
+      font-size: 20px;
+      opacity: 0;
+      animation: fadeUp .8s 1s ease forwards;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #ffd9ec;
+      pointer-events: none;
+      animation: float 4s ease-in-out infinite;
+      text-shadow: 0 0 12px #ff9bc5;
+    }
+
+    .s1 { top: 18%; left: 16%; font-size: 26px; }
+    .s2 { top: 27%; right: 14%; font-size: 19px; animation-delay: 1s; }
+    .s3 { bottom: 23%; left: 20%; font-size: 18px; animation-delay: 2s; }
+    .s4 { bottom: 18%; right: 18%; font-size: 28px; animation-delay: .5s; }
+
+    @keyframes appear {
+      0%   { transform: scale(0) rotate(-25deg); opacity: 0; }
+      70%  { transform: scale(1.18) rotate(7deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      15%      { transform: scale(1.08); }
+      30%      { transform: scale(1); }
+      45%      { transform: scale(1.05); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0); opacity: .65; }
+      50%      { transform: translateY(-18px) rotate(18deg); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <span class="sparkle s1">✦</span>
+    <span class="sparkle s2">✨</span>
+    <span class="sparkle s3">✧</span>
+    <span class="sparkle s4">✦</span>
+
+    <div>
+      <div class="heart">💖</div>
+      <div class="title">Люблю тебя</div>
+      <div class="language" id="translation">I love you</div>
+    </div>
+  </main>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    const phrases = [
+      "I love you · English",
+      "Je t’aime · Français",
+      "Te amo · Español",
+      "Ti amo · Italiano",
+      "Ich liebe dich · Deutsch",
+      "愛してる · 日本語",
+      "사랑해 · 한국어",
+      "Я тебя люблю · Русский",
+      "我爱你 · 中文",
+      "أحبك · العربية",
+      "Seni seviyorum · Türkçe",
+      "Eu te amo · Português"
+    ];
+
+    const label = document.getElementById("translation");
+    let index = 0;
+
+    setInterval(() => {
+      label.animate(
+        [{ opacity: 1, transform: "translateY(0)" },
+         { opacity: 0, transform: "translateY(8px)" }],
+        { duration: 250, fill: "forwards" }
+      ).onfinish = () => {
+        index = (index + 1) % phrases.length;
+        label.textContent = phrases[index];
+        label.animate(
+          [{ opacity: 0, transform: "translateY(-8px)" },
+           { opacity: 1, transform: "translateY(0)" }],
+          { duration: 350, fill: "forwards" }
+        );
+      };
+    }, 2200);
+  </script>
+</body>
+</html>
