@@ -201,11 +201,12 @@
       <p>Введи особенную дату</p>
       <input
         id="password"
-        type="password"
+        type="text"
         inputmode="numeric"
         autocomplete="off"
-        placeholder="дд.мм.гггг"
+        placeholder="дд/мм/гггг"
         aria-label="Пароль"
+        maxlength="10"
       >
       <button id="open-button" type="submit">Открыть</button>
       <div id="error" aria-live="polite"></div>
@@ -218,7 +219,7 @@
       window.Telegram.WebApp.expand();
     }
 
-    const PASSWORD = "19072023";
+    const PASSWORD = "19/07/2023";
 
     const phrases = [
       "Я люблю тебя",
@@ -247,6 +248,24 @@
     const input = document.getElementById("password");
     const error = document.getElementById("error");
 
+    input.addEventListener("input", () => {
+      const digits = input.value.replace(/\D/g, "").slice(0, 8);
+      let formatted = digits;
+
+      if (digits.length > 2) {
+        formatted = digits.slice(0, 2) + "/" + digits.slice(2);
+      }
+
+      if (digits.length > 4) {
+        formatted =
+          digits.slice(0, 2) + "/" +
+          digits.slice(2, 4) + "/" +
+          digits.slice(4);
+      }
+
+      input.value = formatted;
+    });
+
     function buildHeart() {
       heart.replaceChildren();
 
@@ -257,10 +276,6 @@
       const wordGap = 3;
       const estimatedWordWidth = 39;
 
-      /*
-        Симметричная форма сердца.
-        Этот путь задаёт точный силуэт, по которому располагаются строки.
-      */
       const heartPath = new Path2D(
         "M200 350 " +
         "C174 326 38 231 38 124 " +
@@ -278,7 +293,6 @@
       const context = canvas.getContext("2d");
       const rows = [];
 
-      // Находим левую и правую границы каждой строки внутри сердца.
       for (
         let y = verticalPadding;
         y < SVG_HEIGHT - verticalPadding;
@@ -306,7 +320,6 @@
       heart.style.gap = "0";
       heart.style.alignItems = "center";
 
-      // Заполняем каждую горизонтальную строку словами.
       rows.forEach((shapeRow, rowIndex) => {
         const rowElement = document.createElement("div");
         rowElement.className = "row";
@@ -337,7 +350,6 @@
         shapeRow.words = words;
       });
 
-      // Подгоняем ширину каждой строки под точный контур сердца.
       requestAnimationFrame(() => {
         rows.forEach((shapeRow) => {
           const targetWidth = (shapeRow.right - shapeRow.left) * scale;
@@ -354,28 +366,24 @@
         const insideWords = [];
 
         rows.forEach((shapeRow, rowIndex) => {
-          const words = shapeRow.words;
-
-          words.forEach((word, column) => {
+          shapeRow.words.forEach((word, column) => {
             const isEdge =
-              words.length > 2 &&
-              (column === 0 || column === words.length - 1);
+              shapeRow.words.length > 2 &&
+              (column === 0 || column === shapeRow.words.length - 1);
 
             if (isEdge) {
               word.classList.add("outline");
-              outlineWords.push({ word, rowIndex });
+              outlineWords.push(word);
             } else {
               insideWords.push({ word, rowIndex, column });
             }
           });
         });
 
-        // Сначала проявляются слова по краю сердца.
-        outlineWords.forEach(({ word }, index) => {
+        outlineWords.forEach((word, index) => {
           word.style.animationDelay = `${0.12 + index * 0.07}s`;
         });
 
-        // После контура появляется заполнение внутри.
         const fillStart = 0.12 + outlineWords.length * 0.035 + 0.8;
 
         insideWords.forEach(({ word, rowIndex, column }, index) => {
