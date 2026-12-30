@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050307">
   <title>Для тебя 💗</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -24,20 +27,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 25px 10px;
+      padding: 20px 10px;
     }
 
     h1 {
-      margin: 0 0 22px;
+      margin: 0 0 20px;
       color: #ffd7e2;
       font: 700 clamp(22px, 6vw, 34px) system-ui, sans-serif;
-      opacity: 0;
-      animation: titleIn 1s 0.4s forwards;
       text-shadow: 0 0 18px #ff386f;
+      opacity: 0;
     }
 
     #heart {
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       width: min(96vw, 470px);
@@ -60,23 +62,96 @@
       opacity: 0;
       transform: scale(.3);
       text-shadow: 0 0 7px rgba(255, 54, 105, .65);
-      animation: reveal .7s ease-out forwards;
+      animation: reveal .65s ease-out forwards;
     }
 
     .word.outline {
       color: #ffd2df;
-      text-shadow: 0 0 8px #ff2463, 0 0 15px #ff2463;
       font-weight: bold;
+      text-shadow: 0 0 8px #ff2463, 0 0 15px #ff2463;
     }
 
-    .caption {
-      margin-top: 28px;
-      min-height: 28px;
-      color: #ffc2d1;
-      font: 16px system-ui, sans-serif;
+    #title {
+      animation: titleIn .8s .2s forwards;
+    }
+
+    .scene.unlocked #title {
+      animation: titleIn .8s forwards;
+    }
+
+    .password-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #050307;
+    }
+
+    .password-box {
+      width: min(100%, 330px);
+      padding: 28px 22px;
       text-align: center;
-      opacity: 0;
-      animation: titleIn 1s 2.2s forwards;
+      border: 1px solid rgba(255, 115, 143, .45);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .035);
+      box-shadow: 0 0 30px rgba(255, 36, 99, .14);
+    }
+
+    .password-box h2 {
+      margin: 0 0 10px;
+      color: #ffd7e2;
+      font: 700 23px system-ui, sans-serif;
+      text-shadow: 0 0 14px #ff386f;
+    }
+
+    .password-box p {
+      margin: 0 0 20px;
+      color: #ffc2d1;
+      font: 15px system-ui, sans-serif;
+    }
+
+    #password {
+      width: 100%;
+      padding: 13px 12px;
+      border: 1px solid rgba(255, 141, 168, .55);
+      border-radius: 10px;
+      outline: none;
+      background: #100a10;
+      color: #fff0f4;
+      font: 18px system-ui, sans-serif;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    #password:focus {
+      border-color: #ff738f;
+      box-shadow: 0 0 12px rgba(255, 56, 111, .35);
+    }
+
+    #open-button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #ff5b83;
+      color: white;
+      font: 700 16px system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    #error {
+      min-height: 20px;
+      margin-top: 12px;
+      color: #ff9bae;
+      font: 14px system-ui, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     @keyframes reveal {
@@ -87,49 +162,47 @@
     }
 
     @keyframes titleIn {
-      to { opacity: 1; }
+      to {
+        opacity: 1;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important;
-        animation-delay: 0ms !important;
       }
     }
   </style>
 </head>
 <body>
-  <main class="scene">
-    <h1>Люблю тебя</h1>
+  <main class="scene" id="scene">
+    <h1 id="title">Люблю тебя</h1>
     <div id="heart" aria-label="Сердце из слов"></div>
-    <div class="caption">На всех языках мира — я люблю тебя 💌</div>
   </main>
+
+  <section class="password-screen" id="password-screen">
+    <form class="password-box" id="password-form">
+      <h2>Для тебя 💗</h2>
+      <p>Введи особенную дату</p>
+      <input
+        id="password"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="дд.мм.гггг"
+        aria-label="Пароль"
+      >
+      <button id="open-button" type="submit">Открыть</button>
+      <div id="error" aria-live="polite"></div>
+    </form>
+  </section>
 
   <script>
     const tg = window.Telegram?.WebApp;
     tg?.ready();
     tg?.expand();
 
-    /*
-      Контур задан точками [высота, левая граница, правая граница].
-      Высота и границы указаны в долях: от 0 до 1.
-    */
-    const shape = [
-      [0.00, 0.25, 0.75],
-      [0.05, 0.17, 0.83],
-      [0.10, 0.10, 0.90],
-      [0.16, 0.06, 0.94],
-      [0.23, 0.04, 0.96],
-      [0.30, 0.05, 0.95],
-      [0.38, 0.09, 0.91],
-      [0.46, 0.15, 0.85],
-      [0.55, 0.22, 0.78],
-      [0.64, 0.30, 0.70],
-      [0.73, 0.38, 0.62],
-      [0.82, 0.43, 0.57],
-      [0.91, 0.47, 0.53],
-      [1.00, 0.50, 0.50]
-    ];
+    const PASSWORD = "19.07.2023";
 
     const phrases = [
       "Я люблю тебя", "I love you", "Je t’aime", "Te amo",
@@ -138,52 +211,113 @@
       "Я люблю тебя", "I love you", "Te quiero", "Люблю тебя"
     ];
 
+    const scene = document.getElementById("scene");
     const heart = document.getElementById("heart");
-    const rows = 31;
-    const phrase = () => phrases[Math.floor(Math.random() * phrases.length)];
+    const screen = document.getElementById("password-screen");
+    const form = document.getElementById("password-form");
+    const input = document.getElementById("password");
+    const error = document.getElementById("error");
 
-    for (let r = 0; r < rows; r++) {
-      const y = r / (rows - 1);
-
-      let left = 0.5;
-      let right = 0.5;
-
-      for (let i = 0; i < shape.length - 1; i++) {
-        const [y1, left1, right1] = shape[i];
-        const [y2, left2, right2] = shape[i + 1];
-
-        if (y >= y1 && y <= y2) {
-          const t = (y - y1) / (y2 - y1);
-          left = left1 + (left2 - left1) * t;
-          right = right1 + (right2 - right1) * t;
-          break;
-        }
-      }
-
-      const width = Math.max(0, right - left);
-      const row = document.createElement("div");
-      row.className = "row";
-
-      const wordCount = Math.max(1, Math.round(width * 20));
-
-      for (let c = 0; c < wordCount; c++) {
-        const word = document.createElement("span");
-        word.className = "word";
-
-        if (c === 0 || c === wordCount - 1) {
-          word.classList.add("outline");
-        }
-
-        word.textContent = phrase();
-
-        // Чуть более медленное последовательное появление слов.
-        word.style.animationDelay = `${r * 0.07 + c * 0.04}s`;
-
-        row.appendChild(word);
-      }
-
-      heart.appendChild(row);
+    function phraseFor(row, column) {
+      // Выбор фразы зависит от позиции слова, поэтому рисунок
+      // и порядок слов одинаковы при каждом открытии страницы.
+      const index = (row * 7 + column * 3) % phrases.length;
+      return phrases[index];
     }
+
+    function heartWidthAt(y) {
+      /*
+        Постоянная математическая форма сердца.
+        Возвращает ширину сечения от 0 до 1.
+      */
+      const x = 16 * Math.pow(Math.sin(y * Math.PI), 3);
+      const yy =
+        13 * Math.cos(y * Math.PI) -
+        5 * Math.cos(2 * y * Math.PI) -
+        2 * Math.cos(3 * y * Math.PI) -
+        Math.cos(4 * y * Math.PI);
+
+      // Преобразуем координаты классической кривой сердца
+      // в ширину сечения, симметричную относительно центра.
+      const normalizedY = (yy + 17) / 30;
+      const distance = Math.abs(y - normalizedY);
+
+      return Math.max(0, Math.min(1, Math.abs(x) / 16 + (1 - distance) * 0.12));
+    }
+
+    function buildHeart() {
+      heart.replaceChildren();
+
+      const rows = 31;
+      const columns = 18;
+      const outlineWords = [];
+
+      for (let r = 0; r < rows; r++) {
+        const y = r / (rows - 1);
+
+        // Верх сердца шире двумя округлыми долями,
+        // низ плавно сужается к острому кончику.
+        const topShape = y < 0.36
+          ? 0.28 + 0.72 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 0.20) / 0.20, 2)))
+          : Math.pow(Math.max(0, (1 - y) / 0.64), 0.82);
+
+        const width = Math.max(0, Math.min(1, topShape));
+        const wordCount = Math.max(1, Math.round(width * columns));
+        const row = document.createElement("div");
+        row.className = "row";
+
+        for (let c = 0; c < wordCount; c++) {
+          const word = document.createElement("span");
+          word.className = "word";
+          word.textContent = phraseFor(r, c);
+
+          const isEdge = c === 0 || c === wordCount - 1;
+          if (isEdge) {
+            word.classList.add("outline");
+            outlineWords.push({ word, row: r, column: c });
+          } else {
+            word.dataset.row = String(r);
+            word.dataset.column = String(c);
+          }
+
+          row.appendChild(word);
+        }
+
+        heart.appendChild(row);
+      }
+
+      // Сначала проявляется только внешний контур.
+      outlineWords.forEach(({ word, row, column }, index) => {
+        word.style.animationDelay =
+          `${0.15 + index * 0.055 + row * 0.015 + column * 0.02}s`;
+      });
+
+      // Затем проявляются слова внутри сердца.
+      const fillStart = 0.15 + outlineWords.length * 0.055 + 0.5;
+      heart.querySelectorAll(".word:not(.outline)").forEach((word) => {
+        const row = Number(word.dataset.row);
+        const column = Number(word.dataset.column);
+        word.style.animationDelay =
+          `${fillStart + row * 0.045 + column * 0.035}s`;
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (input.value.trim() !== PASSWORD) {
+        error.textContent = "Неверный пароль. Попробуй ещё раз.";
+        input.value = "";
+        input.focus();
+        return;
+      }
+
+      error.textContent = "";
+      screen.classList.add("hidden");
+      scene.classList.add("unlocked");
+      heart.style.display = "flex";
+      buildHeart();
+    });
   </script>
 </body>
 </html>
