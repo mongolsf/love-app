@@ -23,6 +23,7 @@
 
     .scene {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -31,7 +32,7 @@
     }
 
     h1 {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       color: #ffd7e2;
       font: 700 clamp(22px, 6vw, 34px) system-ui, sans-serif;
       text-shadow: 0 0 18px #ff386f;
@@ -42,34 +43,38 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      width: min(96vw, 470px);
-      gap: 2px;
+      flex: none;
+      max-width: 94vw;
+      overflow: visible;
     }
 
     .row {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: clamp(1px, 0.55vw, 3px);
-      height: clamp(10px, 3.2vw, 16px);
+      gap: 3px;
+      height: 11px;
       white-space: nowrap;
+      flex: none;
+      transform-origin: center center;
     }
 
     .word {
       display: inline-block;
-      color: #ff738f;
-      font-size: clamp(5px, 1.45vw, 8px);
-      line-height: 1;
+      flex: none;
+      color: #ff718f;
+      font-size: 7px;
+      line-height: 11px;
       opacity: 0;
-      transform: scale(.3);
-      text-shadow: 0 0 7px rgba(255, 54, 105, .65);
-      animation: reveal .65s ease-out forwards;
+      white-space: nowrap;
+      text-shadow: 0 0 5px rgba(255, 54, 105, .65);
+      animation: reveal .45s ease-out forwards;
     }
 
     .word.outline {
-      color: #ffd2df;
+      color: #ff9bae;
       font-weight: bold;
-      text-shadow: 0 0 8px #ff2463, 0 0 15px #ff2463;
+      text-shadow: 0 0 6px #ff2463, 0 0 10px #ff2463;
     }
 
     #title {
@@ -158,13 +163,22 @@
     @keyframes reveal {
       to {
         opacity: 1;
-        transform: scale(1);
       }
     }
 
     @keyframes titleIn {
       to {
         opacity: 1;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .word {
+        font-size: 6px;
+      }
+
+      .row {
+        gap: 2px;
       }
     }
 
@@ -207,10 +221,22 @@
     const PASSWORD = "19.07.2023";
 
     const phrases = [
-      "Я люблю тебя", "I love you", "Je t’aime", "Te amo",
-      "Ti amo", "Ich liebe dich", "愛してる", "사랑해",
-      "我爱你", "أحبك", "Seni seviyorum", "Eu te amo",
-      "Я люблю тебя", "I love you", "Te quiero", "Люблю тебя"
+      "Я люблю тебя",
+      "I love you",
+      "Je t’aime",
+      "Te amo",
+      "Ti amo",
+      "Ich liebe dich",
+      "愛してる",
+      "사랑해",
+      "我爱你",
+      "أحبك",
+      "Seni seviyorum",
+      "Eu te amo",
+      "Я люблю тебя",
+      "I love you",
+      "Te quiero",
+      "Люблю тебя"
     ];
 
     const scene = document.getElementById("scene");
@@ -220,84 +246,141 @@
     const input = document.getElementById("password");
     const error = document.getElementById("error");
 
-    function phraseFor(row, column) {
-      // Фразы зависят от позиции, поэтому раскладка всегда одинаковая.
-      const index = (row * 7 + column * 3) % phrases.length;
-      return phrases[index];
-    }
-
-    function getHeartHalfWidth(y) {
-      /*
-        Сечение классического сердца:
-        (x² + y² - 1)³ - x²y³ = 0.
-        Результат от 0 до 1 задаёт половину ширины строки.
-      */
-      const y2 = y * y;
-      const y3 = y2 * y;
-      const inside = Math.max(0, 1 - y2);
-      const discriminant = Math.sqrt(
-        y3 * y3 + 4 * inside * inside * inside
-      );
-
-      const xSquared = (y3 + discriminant) / 2;
-      return Math.sqrt(Math.max(0, xSquared));
-    }
-
     function buildHeart() {
       heart.replaceChildren();
 
-      const rows = 43;
-      const maxWordsPerHalf = 10;
-      const outlineWords = [];
-      const insideWords = [];
+      const SVG_WIDTH = 400;
+      const SVG_HEIGHT = 360;
+      const rowHeight = 11;
+      const verticalPadding = 8;
+      const wordGap = 3;
+      const estimatedWordWidth = 39;
 
-      for (let r = 0; r < rows; r++) {
-        // От верхних долей сердца до нижнего кончика.
-        const y = 1 - (2 * r) / (rows - 1);
-        const halfWidth = getHeartHalfWidth(y);
+      /*
+        Симметричная форма сердца.
+        Этот путь задаёт точный силуэт, по которому располагаются строки.
+      */
+      const heartPath = new Path2D(
+        "M200 350 " +
+        "C174 326 38 231 38 124 " +
+        "C38 57 82 24 132 24 " +
+        "C163 24 187 42 200 68 " +
+        "C213 42 237 24 268 24 " +
+        "C318 24 362 57 362 124 " +
+        "C362 231 226 326 200 350 Z"
+      );
 
-        // Небольшое сужение у боковых краёв сглаживает пиксельность.
-        const wordCount = Math.max(
-          1,
-          Math.round(halfWidth * maxWordsPerHalf * 2)
-        );
+      const canvas = document.createElement("canvas");
+      canvas.width = SVG_WIDTH;
+      canvas.height = SVG_HEIGHT;
 
+      const context = canvas.getContext("2d");
+      const rows = [];
+
+      // Находим левую и правую границы каждой строки внутри сердца.
+      for (
+        let y = verticalPadding;
+        y < SVG_HEIGHT - verticalPadding;
+        y += rowHeight
+      ) {
+        let left = -1;
+        let right = -1;
+
+        for (let x = 0; x < SVG_WIDTH; x++) {
+          if (context.isPointInPath(heartPath, x, y)) {
+            if (left === -1) left = x;
+            right = x;
+          }
+        }
+
+        if (left !== -1) {
+          rows.push({ y, left, right });
+        }
+      }
+
+      const availableWidth = Math.min(window.innerWidth * 0.94, 470);
+      const scale = availableWidth / SVG_WIDTH;
+
+      heart.style.width = `${SVG_WIDTH * scale}px`;
+      heart.style.gap = "0";
+      heart.style.alignItems = "center";
+
+      // Заполняем каждую горизонтальную строку словами.
+      rows.forEach((shapeRow, rowIndex) => {
         const rowElement = document.createElement("div");
         rowElement.className = "row";
 
-        for (let c = 0; c < wordCount; c++) {
+        const targetWidth = (shapeRow.right - shapeRow.left) * scale;
+        const wordCount = Math.max(
+          1,
+          Math.floor(
+            (targetWidth + wordGap) / (estimatedWordWidth + wordGap)
+          )
+        );
+
+        const words = [];
+
+        for (let column = 0; column < wordCount; column++) {
           const word = document.createElement("span");
           word.className = "word";
-          word.textContent = phraseFor(r, c);
 
-          const isEdge = wordCount > 2 &&
-            (c === 0 || c === wordCount - 1);
-
-          if (isEdge) {
-            word.classList.add("outline");
-            outlineWords.push({ word, row: r, column: c });
-          } else {
-            insideWords.push({ word, row: r, column: c });
-          }
+          const phraseIndex = (rowIndex * 7 + column * 3) % phrases.length;
+          word.textContent = phrases[phraseIndex];
 
           rowElement.appendChild(word);
+          words.push(word);
         }
 
         heart.appendChild(rowElement);
-      }
-
-      // Этап 1: контур проявляется сверху вниз.
-      outlineWords.forEach(({ word, row, column }, index) => {
-        word.style.animationDelay =
-          `${0.12 + index * 0.035 + row * 0.012 + column * 0.008}s`;
+        shapeRow.element = rowElement;
+        shapeRow.words = words;
       });
 
-      // Этап 2: внутренняя часть начинается только после контура.
-      const outlineDuration = 0.12 + outlineWords.length * 0.035 + 0.8;
+      // Подгоняем ширину каждой строки под точный контур сердца.
+      requestAnimationFrame(() => {
+        rows.forEach((shapeRow) => {
+          const targetWidth = (shapeRow.right - shapeRow.left) * scale;
+          const actualWidth = shapeRow.element.scrollWidth;
 
-      insideWords.forEach(({ word, row, column }, index) => {
-        word.style.animationDelay =
-          `${outlineDuration + row * 0.045 + column * 0.012 + (index % 4) * 0.025}s`;
+          if (actualWidth > 0) {
+            const horizontalScale = targetWidth / actualWidth;
+            shapeRow.element.style.transform =
+              `scaleX(${horizontalScale})`;
+          }
+        });
+
+        const outlineWords = [];
+        const insideWords = [];
+
+        rows.forEach((shapeRow, rowIndex) => {
+          const words = shapeRow.words;
+
+          words.forEach((word, column) => {
+            const isEdge =
+              words.length > 2 &&
+              (column === 0 || column === words.length - 1);
+
+            if (isEdge) {
+              word.classList.add("outline");
+              outlineWords.push({ word, rowIndex });
+            } else {
+              insideWords.push({ word, rowIndex, column });
+            }
+          });
+        });
+
+        // Сначала проявляются слова по краю сердца.
+        outlineWords.forEach(({ word }, index) => {
+          word.style.animationDelay = `${0.12 + index * 0.035}s`;
+        });
+
+        // После контура появляется заполнение внутри.
+        const fillStart = 0.12 + outlineWords.length * 0.035 + 0.8;
+
+        insideWords.forEach(({ word, rowIndex, column }, index) => {
+          word.style.animationDelay =
+            `${fillStart + rowIndex * 0.045 + column * 0.012 + (index % 4) * 0.02}s`;
+        });
       });
     }
 
